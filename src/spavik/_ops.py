@@ -51,15 +51,13 @@ def train(
     target: str,
     engine_family: Optional[str] = None,
     name: Optional[str] = None,
-    auto_update: Optional[bool] = None,
     idempotency_key: Optional[str] = None,
 ) -> Plan:
     lignes = _data.normaliser(data, quoi="training data")
     _validate.entrainement(lignes, target)
 
     corps: Dict[str, Any] = {"target": target, "data": lignes}
-    for cle, valeur in (("engine_family", engine_family), ("name", name),
-                        ("auto_update", auto_update)):
+    for cle, valeur in (("engine_family", engine_family), ("name", name)):
         if valeur is not None:
             corps[cle] = valeur
 
@@ -211,9 +209,8 @@ def backtest(
 
 def archive(model_id: str) -> Plan:
     # Archive : le modele cesse de servir et rend sa place du quota. Ses
-    # artefacts sont conserves, restore le remet en service. La suppression
-    # definitive (DELETE) n'est pas dans le perimetre de la bibliotheque.
-    # Le contrat ne declare pas d'Idempotency-Key sur cette route.
+    # artefacts sont conserves, restore le remet en service ; delete le
+    # supprime pour de bon. Le contrat ne declare pas d'Idempotency-Key sur cette route.
     return Plan(Requete(
         methode="POST", chemin=f"{_modele(model_id)}/archive", operation="archive",
         delai=30.0, contexte=f"archiving model {model_id}",
@@ -225,6 +222,16 @@ def restore(model_id: str) -> Plan:
     return Plan(Requete(
         methode="POST", chemin=f"{_modele(model_id)}/restore", operation="restore",
         delai=30.0, contexte=f"restoring model {model_id}",
+    ), cout=0)
+
+
+def delete(model_id: str) -> Plan:
+    # Suppression definitive : versions et resultats en attente purges, plus
+    # rien a restaurer (MODEL_DELETED). Rejouee, elle rend 204 et reprend une
+    # purge que le moteur n'avait pas confirmee : la reprise est sans risque.
+    return Plan(Requete(
+        methode="DELETE", chemin=_modele(model_id), operation="delete",
+        delai=30.0, contexte=f"deleting model {model_id}",
     ), cout=0)
 
 

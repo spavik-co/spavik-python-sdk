@@ -28,14 +28,10 @@ with tempfile.TemporaryDirectory(prefix='spavik-wheel-') as directory:
     subprocess.run([str(python), '-m', 'pip', 'install', '--disable-pip-version-check', str(wheel)], check=True)
     consumer = work / 'consumer.py'
     consumer.write_text('''import asyncio
-import hashlib
-import hmac
-import time
 from pathlib import Path
 import httpx
 import spavik
-from spavik import Spavik, AsyncSpavik, SpavikSignatureError
-from spavik.webhooks import verify
+from spavik import Spavik, AsyncSpavik
 
 assert Path(spavik.__file__).resolve().is_relative_to((Path(__file__).parent / "venv").resolve())
 calls = []
@@ -56,16 +52,7 @@ async def check_async():
         assert (await client.usage())["credit_balance"] == 7
 asyncio.run(check_async())
 assert len(calls) == 2
-body = b'{"type":"model.trained"}'
-stamp = int(time.time())
-signature = hmac.new(b"fixture", f"{stamp}.".encode() + body, hashlib.sha256).hexdigest()
-assert verify(body, {"Spavik-Signature": f"t={stamp},v1={signature}"}, "fixture")["type"] == "model.trained"
-try:
-    verify(body, {}, "fixture")
-except SpavikSignatureError:
-    pass
-else:
-    raise AssertionError("Missing signature accepted")
-print("Installed wheel verified: sync/async requests, shared errors and webhooks.")
+assert not hasattr(spavik, "verify")
+print("Installed wheel verified: sync/async requests and shared errors.")
 ''', encoding='utf-8')
     subprocess.run([str(python), '-I', str(consumer)], cwd=work, check=True)

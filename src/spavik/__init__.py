@@ -13,7 +13,7 @@ measure. Authentication by API key only, sent as
 
 from __future__ import annotations
 
-__version__ = "0.1.3"
+__version__ = "0.2.0"
 
 from ._contract import API_VERSION, OPERATIONS
 from ._types import BacktestReport, EvaluationReport, Usage
@@ -40,7 +40,6 @@ from .errors import (
     SpavikUnavailable,
     SpavikValidationError,
 )
-from .webhooks import SpavikSignatureError, verify
 
 __all__ = [
     "__version__", "API_VERSION", "OPERATIONS",
@@ -50,5 +49,5 @@ __all__ = [
     "SpavikError", "SpavikDataError", "SpavikTransportError", "SpavikAuthError",
     "SpavikCreditsExhausted", "SpavikQuotaExceeded", "SpavikValidationError",
     "SpavikNotFound", "SpavikConflict", "SpavikRateLimited", "SpavikUnavailable",
-    "SpavikServerError", "SpavikSignatureError", "verify",
+    "SpavikServerError",
 ]

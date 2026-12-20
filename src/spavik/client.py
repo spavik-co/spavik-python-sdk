@@ -288,6 +288,13 @@ class Model(_ModelBase):
         self._donnees = _model_data(reponse, f"restoring model {self.id}")
         return self
 
+    def delete(self) -> None:
+        """Delete the model for good. Irreversible: its versions and pending
+        outcomes are destroyed, and `restore` can no longer bring it back. To
+        free a place in the quota, `archive` is enough. Works on archived
+        models too; repeating it is harmless. Free."""
+        self._client._envoyer(_ops.delete(self.id).requete)
+
     def performance(self, days: int = 30) -> Result:
         """Observed performance over the last `days` days, and training calibration. Free."""
         plan = _ops.performance(self.id, days)
@@ -334,6 +341,10 @@ class AsyncModel(_ModelBase):
         reponse = await self._client._envoyer(_ops.restore(self.id).requete)
         self._donnees = _model_data(reponse, f"restoring model {self.id}")
         return self
+
+    async def delete(self) -> None:
+        """See Model.delete. Irreversible. Free."""
+        await self._client._envoyer(_ops.delete(self.id).requete)
 
     async def performance(self, days: int = 30) -> Result:
         """See Model.performance. Free."""
@@ -469,7 +480,6 @@ class Spavik(_Base):
         target: str,
         engine_family: Optional[str] = None,
         name: Optional[str] = None,
-        auto_update: Optional[bool] = None,
         idempotency_key: Optional[str] = None,
     ) -> Model:
         """Train a model to predict the `target` column from the other columns. Free.
@@ -487,7 +497,7 @@ class Spavik(_Base):
         # Les controles locaux d'abord : un refus prononce ici ne doit toucher
         # ni le reseau ni le catalogue des moteurs.
         plan = _ops.train(data, target=target, engine_family=engine_family, name=name,
-                          auto_update=auto_update, idempotency_key=idempotency_key)
+                          idempotency_key=idempotency_key)
         return self._modele(self, _model_data(self._envoyer(plan.requete), "training"))
 
     def forecast(
@@ -550,6 +560,11 @@ class Spavik(_Base):
         """
         reponse = self._envoyer(_ops.restore(model_id).requete)
         return self._modele(self, _model_data(reponse, f"restoring model {model_id}"))
+
+    def delete(self, model_id: str) -> None:
+        """Delete a model for good by its id, active or archived, without
+        reading it first. Irreversible, see Model.delete. Free."""
+        self._envoyer(_ops.delete(model_id).requete)
 
     def evaluate(
         self,
@@ -703,13 +718,12 @@ class AsyncSpavik(_Base):
         target: str,
         engine_family: Optional[str] = None,
         name: Optional[str] = None,
-        auto_update: Optional[bool] = None,
         idempotency_key: Optional[str] = None,
     ) -> AsyncModel:
         """See Spavik.train. Free, at least 100 rows."""
         # Les controles locaux d'abord, comme en synchrone.
         plan = _ops.train(data, target=target, engine_family=engine_family, name=name,
-                          auto_update=auto_update, idempotency_key=idempotency_key)
+                          idempotency_key=idempotency_key)
         return self._modele(self, _model_data(await self._envoyer(plan.requete), "training"))
 
     async def forecast(
@@ -746,6 +760,10 @@ class AsyncSpavik(_Base):
         """See Spavik.restore. Returns the restored model. Free."""
         reponse = await self._envoyer(_ops.restore(model_id).requete)
         return self._modele(self, _model_data(reponse, f"restoring model {model_id}"))
+
+    async def delete(self, model_id: str) -> None:
+        """See Spavik.delete. Irreversible. Free."""
+        await self._envoyer(_ops.delete(model_id).requete)
 
     async def evaluate(
         self,

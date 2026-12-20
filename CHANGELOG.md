@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.0
+
+Breaking changes, following the API release of 2026-12-19.
+
+- Webhooks are removed: the API no longer sends any. `spavik.verify`, the
+  `spavik.webhooks` module and `SpavikSignatureError` are gone. Every piece
+  of information a webhook carried is in the response of the call that
+  produces it: version and metrics from `train` and `refresh`,
+  `pending_outcomes` and `refresh_suggested` from `submit_outcomes`, the
+  remaining credits on every billed result.
+- Automatic model updates are removed: `train` no longer takes
+  `auto_update`. Outcomes are folded in only by `Model.refresh()`, for
+  instance when `submit_outcomes` returns `refresh_suggested: true`.
+
+- `Model.delete()` and `Spavik.delete(model_id)` (and their async twins)
+  delete a model for good through `DELETE /v1/models/{id}`, active or
+  archived: its versions and pending outcomes are destroyed, and `restore`
+  can no longer bring it back (`MODEL_DELETED`). `archive` stays the way to
+  free a place in the quota.
+- A deletion is retried on 429 and 5xx like a read: repeating it reaches the
+  same state, and finishes a purge the engine had not confirmed
+  (`ENGINE_UNAVAILABLE`). No idempotency key is sent.
+
 ## 0.1.3
 
 - The API key is sent as `Authorization: Bearer <key>`, the form the API now

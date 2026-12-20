@@ -198,7 +198,7 @@ class ApiSimulee:
                 return self._json(404, {"status": "error", "message": "MODEL_NOT_FOUND",
                                         "messageDetail": "No such model."})
             if requete.method == "DELETE":
-                # Suppression definitive : artefacts purges. Hors perimetre client.
+                # Suppression definitive : artefacts purges, plus rien a restaurer.
                 del self.modeles[mid]
                 return httpx.Response(204, headers={"x-spavik-request-id": "req_simule204"})
             # Archive : sort du quota et du catalogue, artefacts conserves ;

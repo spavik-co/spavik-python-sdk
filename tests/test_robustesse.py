@@ -3,11 +3,8 @@
 from __future__ import annotations
 
 import datetime as dt
-import hashlib
-import hmac
 import inspect
 import json
-import time
 import typing
 from decimal import Decimal
 
@@ -23,8 +20,6 @@ from spavik import (
     SpavikDataError,
     SpavikError,
     SpavikRateLimited,
-    SpavikSignatureError,
-    verify,
 )
 from spavik._data import normaliser
 
@@ -117,15 +112,13 @@ def test_retours_types():
     assert typing.get_type_hints(Spavik.usage)["return"].__name__ == "Usage"
 
 
-# -- secret de webhook ------------------------------------------------
+# -- surface retiree avec l'API --------------------------------------
 
-@pytest.mark.parametrize("secret", ["", None])
-def test_verify_refuse_un_secret_vide(secret):
-    corps = b'{"type":"model.trained"}'
-    t = int(time.time())
-    signature = hmac.new(b"", f"{t}.".encode() + corps, hashlib.sha256).hexdigest()
-    with pytest.raises(SpavikSignatureError, match="missing webhook secret"):
-        verify(corps, {"Spavik-Signature": f"t={t},v1={signature}"}, secret)
+def test_ni_webhooks_ni_mise_a_jour_automatique():
+    import spavik
+    assert not hasattr(spavik, "verify") and "SpavikSignatureError" not in spavik.__all__
+    for methode in (Spavik.train, AsyncSpavik.train):
+        assert "auto_update" not in inspect.signature(methode).parameters
 
 
 # -- cle d'idempotence de l'appelant -----------------------------------
@@ -271,6 +264,39 @@ def test_restore_rend_le_modele(spavik, api, churn):
     assert restaure.id == model.id and restaure.data["status"] == "ready"
     model.archive()
     assert model.restore() is model and model.data["status"] == "ready"
+
+
+def test_delete_supprime_actif_ou_archive(spavik, api, churn):
+    actif = spavik.train(churn, target="churn")
+    archive = spavik.train(churn, target="churn")
+    archive.archive()
+    actif.delete()
+    spavik.delete(archive.id)
+    suppressions = [r for r in api.appels if r.method == "DELETE"]
+    assert [r.url.path for r in suppressions] == [f"/v1/models/{actif.id}", f"/v1/models/{archive.id}"]
+    assert all("Idempotency-Key" not in r.headers for r in suppressions)
+    assert actif.id not in api.modeles and archive.id not in api.modeles
+
+
+def test_delete_reprend_une_purge_non_confirmee():
+    appels = []
+
+    def handler(requete):
+        appels.append(requete)
+        if len(appels) == 1:
+            return httpx.Response(503, json={"status": "error", "message": "ENGINE_UNAVAILABLE",
+                                             "messageDetail": "Purge not confirmed."},
+                                  headers={"Retry-After": "0"})
+        return httpx.Response(204)
+
+    assert client_simule(handler).delete("mdl_1") is None
+    assert [(r.method, r.url.path) for r in appels] == [("DELETE", "/v1/models/mdl_1")] * 2
+
+
+def test_seule_la_suppression_de_modele_se_rejoue():
+    from spavik._retry import retry_allowed
+    assert retry_allowed(503, None, "DELETE", "/v1/models/mdl_1", False) is True
+    assert retry_allowed(503, None, "DELETE", "/v1/auth/me", False) is False
 
 
 @pytest.mark.parametrize("horizon", [7.5, "7", True])
