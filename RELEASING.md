@@ -1,20 +1,19 @@
 # Release process
 
-The first public development branch is `dev`. CI tests the code and builds
-installable archives; it does not publish to a package registry.
+`main` is the only branch. It holds the source of the latest release, and each
+release is tagged `vX.Y.Z` on the commit it was built from. CI tests every push
+to `main`; it does not publish anything.
 
-Before the first release:
+A release, by the maintainers:
 
-1. Validate CI from a clean checkout and install the generated archive in a
-   separate environment. Confirm package-name ownership on the registry.
-2. Prepare a pull request from `dev` to `main`, with the intended version and
-   release notes. Keep package metadata and runtime version constants aligned.
-3. Configure a dedicated publishing workflow and the registry's trusted
-   publisher for this repository. Registry access is not part of the test CI.
-4. After merging, tag the reviewed commit on `main` and publish its GitHub
-   Release. The future publishing workflow must verify the tag/version match,
-   build and test the tagged source, then publish that archive.
-5. Install from the registry and run the documented examples against test data.
+1. Set the version in the package metadata and the runtime version constant,
+   and describe the changes in [CHANGELOG.md](CHANGELOG.md), breaking changes
+   first.
+2. Run the local checks from [CONTRIBUTING.md](CONTRIBUTING.md), push to `main`
+   and wait for CI to pass.
+3. Tag the commit `vX.Y.Z`, push the tag and publish the matching GitHub Release.
+4. Build the archive from the tagged commit and publish it to PyPI.
+5. Install the published package in a clean environment and run the documented
+   examples against test data.
 
-No publishing workflow is enabled yet. A push or a successful CI run does not
-publish a package. Python and TypeScript releases are independent.
+Python and TypeScript releases are independent, but follow the same API version.

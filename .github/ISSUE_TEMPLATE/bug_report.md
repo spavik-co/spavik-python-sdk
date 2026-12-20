@@ -13,7 +13,7 @@ assignees: ''
 ## Minimal reproduction
 
 Use synthetic data. Remove API keys, personal data and request headers.
-For security vulnerabilities, follow [SECURITY.md](https://github.com/spavik-co/spavik-python-sdk/blob/dev/SECURITY.md).
+For security vulnerabilities, follow [SECURITY.md](https://github.com/spavik-co/spavik-python-sdk/blob/main/SECURITY.md).
 
 ## Environment
 

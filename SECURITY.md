@@ -5,5 +5,5 @@ Include the SDK version, a minimal reproduction and the potential impact.
 Do not include API keys, customer data or other secrets in public issues.
 
 Security fixes target the latest published version, including pre-releases.
-Reports can also target the `dev` branch. Reports about the hosted API can use
+Reports can also target the `main` branch. Reports about the hosted API can use
 the same contact address.

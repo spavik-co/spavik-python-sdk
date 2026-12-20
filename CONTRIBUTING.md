@@ -1,18 +1,26 @@
 # Contributing
 
-Open pull requests against `dev`. Describe the problem, the public behavior that
-changes and how you verified it. Use synthetic data; never include API keys or
-customer datasets. Security reports go through [SECURITY.md](SECURITY.md).
+This repository publishes the source of the Spavik Python SDK. The Spavik team
+develops, builds and releases it; the package on PyPI is built from the tagged
+source on `main`. We do not accept pull requests.
 
-## Install from source
+Issues are welcome: bug reports, feature requests and documentation fixes.
+We read every issue and ship the fixes in a release. When you open one,
+include the SDK version, a minimal reproduction with synthetic data, and the
+API error code and request ID if there is one. Never include API keys or
+customer datasets. Security vulnerabilities go through [SECURITY.md](SECURITY.md),
+not public issues.
 
-Requires Python 3.11 or newer. To try the latest `dev` before it is published:
+## Build from source
+
+Requires Python 3.11 or newer. `main` holds the latest released source:
 
 ```sh
-python -m pip install "git+https://github.com/spavik-co/spavik-python-sdk.git@dev"
+git clone https://github.com/spavik-co/spavik-python-sdk.git
+cd spavik-python-sdk
 ```
 
-For local development, clone `dev` and use the checks below.
+The sections below describe how the code is checked and maintained.
 
 ## Local checks
 
@@ -44,12 +52,12 @@ metrics, baselines and billing decisions.
 ## Conventions
 
 Public documentation, error messages and public API documentation are in English.
-Follow the existing code comment style. Write commit messages in English. Preserve
-public names and signatures unless a breaking change is explicitly planned.
-Add focused regression coverage for behavior changes. Follow the
+The maintainers follow the existing code comment style, write commit messages in English, preserve
+public names and signatures unless a breaking change is planned, and add
+regression coverage for behavior changes. Issues follow the
 [code of conduct](CODE_OF_CONDUCT.md).
 
-See [RELEASING.md](RELEASING.md) for promotion from `dev` and package publication.
+See [RELEASING.md](RELEASING.md) for how a release is published.
 
 ## HTTP identity
 
@@ -119,9 +127,6 @@ Build-backend constraints in `pyproject.toml` must be updated together with
 their matching lock entries. CI audits the installed dependencies without
 ignoring advisories. No automatic deployment or publication is configured.
 
-Dependabot checks routine updates on Mondays at 08:00 Europe/Paris. Minor and
-patch updates are grouped into one PR per ecosystem, with at most one open
-routine PR per ecosystem. Major upgrades, including GitHub Actions, require
-an explicit compatibility review and are prepared separately. Security alerts
-and security updates are not filtered by this version-update policy; the CI
-vulnerability audits remain enabled.
+The maintainers update dependencies on a regular schedule and review major
+upgrades separately. GitHub security alerts stay enabled, and the CI
+vulnerability audit runs on every push and every Monday.

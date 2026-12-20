@@ -120,7 +120,7 @@ runtimes.
 - [Report an issue](https://github.com/spavik-co/spavik-python-sdk/issues)
 
 The API may still change before 1.0, and breaking changes are listed in the
-changelog. Contributions are welcome, see
+changelog. Issues are welcome; pull requests are not accepted, see
 [CONTRIBUTING.md](https://github.com/spavik-co/spavik-python-sdk/blob/main/CONTRIBUTING.md).
 
 ## License
